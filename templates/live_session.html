@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Live Session - Proxy Killer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Live Session: {{ session.subject }}</h1>
+    <form method="POST" action="{{ url_for('end_session') }}" style="display:inline">
+        <button class="btn btn-danger" onclick="return confirm('End session?')">End Session</button>
+    </form>
+</div>
+
+<div class="live-grid">
+    <div class="card video-card">
+        <h3>CCTV Feed <span class="badge badge-live pulse">LIVE</span></h3>
+        <div class="video-container">
+            <img src="{{ url_for('video_feed') }}" alt="Live Camera Feed" class="video-stream">
+        </div>
+        <div class="session-meta">
+            <p><strong>Late cutoff:</strong> {{ session.cutoff_at[:19] }}</p>
+            <p><strong>Class duration:</strong> {{ session.class_duration_minutes }} min
+               &nbsp;|&nbsp; <strong>Must stay:</strong> {{ session.min_presence_minutes }} min</p>
+        </div>
+    </div>
+
+    <div class="card attendance-card">
+        <h3>Live Attendance</h3>
+        <div id="attendance-list" class="attendance-list">
+            {% for a in attendance %}
+            <div class="att-row att-{{ a.status }}">
+                <span class="att-roll">{{ a.roll_no }}</span>
+                <span class="att-name">{{ a.name }}</span>
+                <span class="att-time">{{ a.presence_minutes|default(0, true) }} min</span>
+                <span class="badge badge-{{ a.status }}">{{ a.status|upper }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+setInterval(function() {
+    fetch('/api/attendance/{{ session.id }}')
+        .then(r => r.json())
+        .then(data => {
+            const list = document.getElementById('attendance-list');
+            list.innerHTML = '';
+            data.forEach(a => {
+                const mins = a.presence_minutes ? a.presence_minutes.toFixed(1) : '0';
+                const div = document.createElement('div');
+                div.className = 'att-row att-' + a.status;
+                div.innerHTML =
+                    '<span class="att-roll">' + a.roll_no + '</span>' +
+                    '<span class="att-name">' + a.name + '</span>' +
+                    '<span class="att-time">' + mins + ' min</span>' +
+                    '<span class="badge badge-' + a.status + '">' + a.status.toUpperCase() + '</span>';
+                list.appendChild(div);
+            });
+        });
+}, 3000);
+</script>
+{% endblock %}
+{% endblock %}

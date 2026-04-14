@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Report - {{ session.subject }} - Proxy Killer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Attendance Report</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">&larr; Back to Dashboard</a>
+</div>
+
+<section class="card">
+    <div class="report-header">
+        <h2>{{ session.subject }} {% if session.section %}(Section {{ session.section }}){% endif %}</h2>
+        <p class="report-date">{{ session.started_at[:16] }} &mdash; {{ session.ended_at[:16] if session.ended_at else 'Ongoing' }}</p>
+        <p class="report-date">
+            Class: {{ session.class_duration_minutes }} min &nbsp;|&nbsp;
+            Min presence required: {{ session.min_presence_minutes }} min
+        </p>
+    </div>
+
+    <div class="stats-grid stats-small">
+        <div class="stat-card stat-present">
+            <span class="stat-number">{{ present }}</span>
+            <span class="stat-label">Present</span>
+        </div>
+        <div class="stat-card stat-late">
+            <span class="stat-number">{{ late }}</span>
+            <span class="stat-label">Late</span>
+        </div>
+        <div class="stat-card stat-short">
+            <span class="stat-number">{{ short_stay }}</span>
+            <span class="stat-label">Short Stay</span>
+        </div>
+        <div class="stat-card stat-absent">
+            <span class="stat-number">{{ absent }}</span>
+            <span class="stat-label">Absent</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ attendance|length }}</span>
+            <span class="stat-label">Total</span>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Section</th>
+                    <th>Status</th>
+                    <th>Time in Class</th>
+                    <th>First Seen</th>
+                    <th>Last Seen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in attendance %}
+                <tr class="row-{{ a.status }}">
+                    <td><strong>{{ a.roll_no }}</strong></td>
+                    <td>{{ a.name }}</td>
+                    <td>{{ a.section or '—' }}</td>
+                    <td><span class="badge badge-{{ a.status }}">{{ a.status|upper }}</span></td>
+                    <td>
+                        {% if a.presence_minutes %}
+                            <strong>{{ a.presence_minutes }}</strong> min
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ a.first_seen_at[11:19] if a.first_seen_at else '—' }}</td>
+                    <td>{{ a.last_seen_at[11:19] if a.last_seen_at else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

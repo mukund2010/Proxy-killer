@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Students - Proxy Killer{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Registered Students</h1>
+</div>
+
+{% if students %}
+<div class="table-wrap card">
+    <table>
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Section</th>
+                <th>Registered</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td>
+                    {% if s.photo_path %}
+                    <img src="{{ url_for('static', filename='uploads/students/' + s.photo_path.split('/')[-1]) }}"
+                         class="avatar" alt="{{ s.name }}">
+                    {% else %}
+                    <div class="avatar placeholder">?</div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ s.roll_no }}</strong></td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.section or '—' }}</td>
+                <td>{{ s.created_at[:10] if s.created_at else '—' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_student', student_id=s.id) }}" style="display:inline">
+                        <button class="btn btn-sm btn-danger" onclick="return confirm('Delete {{ s.name }}?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state card">
+    <h3>No students registered yet</h3>
+    <p>Students register themselves from the Student portal.</p>
+</div>
+{% endif %}
+{% endblock %}

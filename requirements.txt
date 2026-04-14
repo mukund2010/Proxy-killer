@@ -1,0 +1,5 @@
+flask>=3.0
+opencv-python>=4.9
+dlib>=19.24
+numpy>=1.26
+Pillow>=10.0

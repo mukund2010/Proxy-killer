@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Student Register - Proxy Killer{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card card">
+        <h2>Student Registration</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="roll_no">Roll Number *</label>
+                <input type="text" id="roll_no" name="roll_no" placeholder="e.g. 2024CS101" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" placeholder="e.g. Prabhdeep Singh" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" placeholder="Min 4 characters" required minlength="4">
+            </div>
+            <div class="form-group">
+                <label for="section">Section</label>
+                <input type="text" id="section" name="section" placeholder="e.g. A">
+            </div>
+            <div class="form-group">
+                <label for="photo">Face Photo * <small>(clear, front-facing)</small></label>
+                <input type="file" id="photo" name="photo" accept="image/*" required>
+                <div class="file-preview" id="preview"></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Register</button>
+        </form>
+        <p class="auth-footer">Already registered? <a href="{{ url_for('student_login') }}">Login here</a></p>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+document.getElementById('photo').addEventListener('change', function(e) {
+    const preview = document.getElementById('preview');
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            preview.innerHTML = '<img src="' + ev.target.result + '" alt="Preview">';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

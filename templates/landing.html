@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Proxy Killer - Automated Attendance{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Proxy Killer</h1>
+    <p>CCTV-based face recognition attendance. No proxies. No manual work.</p>
+</section>
+
+<div class="role-cards">
+    <div class="role-card">
+        <div class="role-icon">&#128218;</div>
+        <h2>Teacher</h2>
+        <p>Start attendance sessions, monitor live camera feed, view reports and manage students.</p>
+        <div class="btn-row" style="justify-content:center">
+            <a href="{{ url_for('teacher_login') }}" class="btn btn-primary">Login</a>
+            <a href="{{ url_for('teacher_register') }}" class="btn btn-secondary">Register</a>
+        </div>
+    </div>
+
+    <div class="role-card">
+        <div class="role-icon">&#127891;</div>
+        <h2>Student</h2>
+        <p>Register your face, view your attendance history, track your presence percentage.</p>
+        <div class="btn-row" style="justify-content:center">
+            <a href="{{ url_for('student_login') }}" class="btn btn-primary">Login</a>
+            <a href="{{ url_for('student_register') }}" class="btn btn-secondary">Register</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

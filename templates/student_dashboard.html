@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}My Attendance - Proxy Killer{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>My Attendance</h1>
+    <p>{{ student.name }} &mdash; {{ student.roll_no }} {% if student.section %}(Section {{ student.section }}){% endif %}</p>
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card stat-present">
+        <span class="stat-number">{{ present }}</span>
+        <span class="stat-label">Present</span>
+    </div>
+    <div class="stat-card stat-late">
+        <span class="stat-number">{{ late }}</span>
+        <span class="stat-label">Late</span>
+    </div>
+    <div class="stat-card stat-absent">
+        <span class="stat-number">{{ absent }}</span>
+        <span class="stat-label">Absent</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ total }}</span>
+        <span class="stat-label">Total Classes</span>
+    </div>
+    <div class="stat-card accent">
+        <span class="stat-number {% if percentage >= 75 %}text-green{% elif percentage >= 50 %}text-yellow{% else %}text-red{% endif %}">{{ percentage }}%</span>
+        <span class="stat-label">Attendance %</span>
+    </div>
+</div>
+
+{% if percentage < 75 %}
+<div class="flash flash-error">
+    Your attendance is below 75%. You may face shortage issues.
+</div>
+{% endif %}
+
+{% if records %}
+<section class="card">
+    <h2>Attendance History</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Time in Class</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr class="row-{{ r.status }}">
+                    <td>{{ r.started_at[:16] }}</td>
+                    <td>{{ r.subject }}</td>
+                    <td><span class="badge badge-{{ r.status }}">{{ r.status|upper }}</span></td>
+                    <td>
+                        {% if r.presence_minutes %}
+                            {{ r.presence_minutes }} min
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<div class="empty-state card">
+    <h3>No attendance records yet</h3>
+    <p>Your attendance will appear here once classes start.</p>
+</div>
+{% endif %}
+{% endblock %}
